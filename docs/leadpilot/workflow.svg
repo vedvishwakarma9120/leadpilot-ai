@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="250" viewBox="0 0 880 250" role="img" aria-labelledby="title desc">
+<title id="title">How LeadPilot handles an enquiry</title><desc id="desc">A form or DM is checked for duplicates, opt-outs and sensitive requests. Eligible messages pass through extraction, validation and scoring. The CRM saves the action. Replays return an existing result.</desc>
+<defs>
+  <linearGradient id="base" x2="1" y2=".5"><stop stop-color="#0D1C37"/><stop offset="1" stop-color="#091529"/></linearGradient>
+  <radialGradient id="sky"><stop stop-color="#3A6DD4" stop-opacity=".36"/><stop offset="1" stop-color="#305BB0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="route"><stop stop-color="#81AEFF"/><stop offset="1" stop-color="#5BF1CD"/></linearGradient>
+  <pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="#B9D8FF" opacity=".14"/></pattern>
+  <clipPath id="outline"><rect width="880" height="250" rx="18"/></clipPath>
+</defs>
+<g clip-path="url(#outline)" font-family="Arial, Helvetica, sans-serif">
+<rect width="880" height="250" fill="url(#base)"/>
+<text x="24" y="32" font-size="12.5" font-weight="700" text-anchor="start" letter-spacing="1.65" fill="#8AB8FF">ENQUIRY WORKFLOW</text>
+<text x="856" y="32" font-size="14" font-weight="400" text-anchor="end" letter-spacing="0" fill="#C0CFE3">Instagram DM  /  Website form</text>
+<rect x="24" y="55" width="176" height="96" rx="11" fill="#142742" stroke="#304767"/>
+<text x="39" y="79" font-size="13" font-weight="700" text-anchor="start" letter-spacing="1.1" fill="#8AB8FF">01</text>
+<text x="39" y="107" font-size="19" font-weight="700" text-anchor="start" letter-spacing="-0.35" fill="#F5F8FF">Check event</text>
+<text x="39" y="132" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#C0CFE3">Identity &amp; policy</text>
+<path d="M208 103h24m-6 -6 6 6-6 6" fill="none" stroke="#60F2C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="241" y="55" width="178" height="96" rx="11" fill="#142742" stroke="#304767"/>
+<text x="256" y="79" font-size="13" font-weight="700" text-anchor="start" letter-spacing="1.1" fill="#BAACFF">02</text>
+<text x="256" y="107" font-size="19" font-weight="700" text-anchor="start" letter-spacing="-0.35" fill="#F5F8FF">Extract facts</text>
+<text x="256" y="132" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#C0CFE3">Groq + Pydantic</text>
+<path d="M427 103h24m-6 -6 6 6-6 6" fill="none" stroke="#60F2C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="460" y="55" width="178" height="96" rx="11" fill="#142742" stroke="#304767"/>
+<text x="475" y="79" font-size="13" font-weight="700" text-anchor="start" letter-spacing="1.1" fill="#60F2C5">03</text>
+<text x="475" y="107" font-size="19" font-weight="700" text-anchor="start" letter-spacing="-0.35" fill="#F5F8FF">Score &amp; route</text>
+<text x="475" y="132" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#C0CFE3">Python rules</text>
+<path d="M646 103h24m-6 -6 6 6-6 6" fill="none" stroke="#60F2C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="679" y="55" width="177" height="96" rx="11" fill="#142742" stroke="#304767"/>
+<text x="694" y="79" font-size="13" font-weight="700" text-anchor="start" letter-spacing="1.1" fill="#8AB8FF">04</text>
+<text x="694" y="107" font-size="19" font-weight="700" text-anchor="start" letter-spacing="-0.35" fill="#F5F8FF">Save action</text>
+<text x="694" y="132" font-size="15" font-weight="400" text-anchor="start" letter-spacing="0" fill="#C0CFE3">SQLite CRM</text>
+<path d="M112 151v31m-5 -5 5 5 5-5" fill="none" stroke="#7E9CC1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+<text x="112" y="205" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#8AB8FF">Replay</text>
+<text x="112" y="227" font-size="15" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#C0CFE3">Return saved result</text>
+<path d="M330 151v31m-5 -5 5 5 5-5" fill="none" stroke="#7E9CC1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+<text x="330" y="205" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#BAACFF">Invalid output</text>
+<text x="330" y="227" font-size="15" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#C0CFE3">Retry or send to Sales</text>
+<path d="M549 151v31m-5 -5 5 5 5-5" fill="none" stroke="#7E9CC1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+<text x="549" y="205" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#60F2C5">Missing facts</text>
+<text x="549" y="227" font-size="15" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#C0CFE3">Ask up to 2 questions</text>
+<path d="M767 151v31m-5 -5 5 5 5-5" fill="none" stroke="#7E9CC1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+<text x="767" y="205" font-size="15" font-weight="700" text-anchor="middle" letter-spacing="0" fill="#8AB8FF">Write failure</text>
+<text x="767" y="227" font-size="15" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#C0CFE3">Roll back and retry</text>
+</g></svg>

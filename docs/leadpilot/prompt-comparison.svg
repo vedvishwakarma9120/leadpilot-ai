@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="215" viewBox="0 0 880 215" role="img" aria-labelledby="title desc">
+<title id="title">Prompt comparison on 31 synthetic cases</title><desc id="desc">Routing accuracy was 87.1 percent for V1 and V2 and 100 percent for V3. Mean times were 4.65, 6.80 and 6.19 seconds respectively. V4 was not measured here.</desc>
+<defs>
+  <linearGradient id="base" x2="1" y2=".5"><stop stop-color="#0D1C37"/><stop offset="1" stop-color="#091529"/></linearGradient>
+  <radialGradient id="sky"><stop stop-color="#3A6DD4" stop-opacity=".36"/><stop offset="1" stop-color="#305BB0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="route"><stop stop-color="#81AEFF"/><stop offset="1" stop-color="#5BF1CD"/></linearGradient>
+  <pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="#B9D8FF" opacity=".14"/></pattern>
+  <clipPath id="outline"><rect width="880" height="215" rx="18"/></clipPath>
+</defs>
+<g clip-path="url(#outline)" font-family="Arial, Helvetica, sans-serif">
+<rect width="880" height="215" fill="url(#base)"/>
+<text x="25" y="32" font-size="12.5" font-weight="700" text-anchor="start" letter-spacing="1.65" fill="#60F2C5">ROUTING ACCURACY</text>
+<text x="488" y="32" font-size="12.5" font-weight="700" text-anchor="start" letter-spacing="1.65" fill="#8AB8FF">MEAN TIME PER LEAD</text>
+<path d="M440 23V193" fill="none" stroke="#2A405F" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M68.0 54V168" fill="none" stroke="#2C425E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<text x="68.0" y="190" font-size="13" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#A6BDD6">0</text>
+<path d="M202.0 54V168" fill="none" stroke="#2C425E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<text x="202.0" y="190" font-size="13" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#A6BDD6">50</text>
+<path d="M336.0 54V168" fill="none" stroke="#2C425E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<text x="336.0" y="190" font-size="13" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#A6BDD6">100%</text>
+<path d="M532.0 54V168" fill="none" stroke="#2C425E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<text x="532.0" y="190" font-size="13" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#A6BDD6">0</text>
+<path d="M651.0 54V168" fill="none" stroke="#2C425E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<text x="651.0" y="190" font-size="13" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#A6BDD6">4</text>
+<path d="M770.0 54V168" fill="none" stroke="#2C425E" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<text x="770.0" y="190" font-size="13" font-weight="400" text-anchor="middle" letter-spacing="0" fill="#A6BDD6">8 s</text>
+<text x="25" y="74" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#F5F8FF">V1</text>
+<rect x="68" y="62" width="268" height="14" rx="4" fill="#213755" stroke="none"/>
+<rect x="68" y="62" width="233.428" height="14" rx="4" fill="#60F2C5" stroke="none"/>
+<text x="354" y="74" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#F5F8FF">87.1%</text>
+<text x="489" y="74" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#F5F8FF">V1</text>
+<rect x="532" y="62" width="238" height="14" rx="4" fill="#213755" stroke="none"/>
+<rect x="532" y="62" width="138.338" height="14" rx="4" fill="#8AB8FF" stroke="none"/>
+<text x="788" y="74" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#F5F8FF">4.65 s</text>
+<text x="25" y="116" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#F5F8FF">V2</text>
+<rect x="68" y="104" width="268" height="14" rx="4" fill="#213755" stroke="none"/>
+<rect x="68" y="104" width="233.428" height="14" rx="4" fill="#60F2C5" stroke="none"/>
+<text x="354" y="116" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#F5F8FF">87.1%</text>
+<text x="489" y="116" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#F5F8FF">V2</text>
+<rect x="532" y="104" width="238" height="14" rx="4" fill="#213755" stroke="none"/>
+<rect x="532" y="104" width="202.3" height="14" rx="4" fill="#8AB8FF" stroke="none"/>
+<text x="788" y="116" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#F5F8FF">6.80 s</text>
+<text x="25" y="158" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#F5F8FF">V3</text>
+<rect x="68" y="146" width="268" height="14" rx="4" fill="#213755" stroke="none"/>
+<rect x="68" y="146" width="268.0" height="14" rx="4" fill="#60F2C5" stroke="none"/>
+<text x="354" y="158" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#F5F8FF">100%</text>
+<text x="489" y="158" font-size="15" font-weight="700" text-anchor="start" letter-spacing="0" fill="#F5F8FF">V3</text>
+<rect x="532" y="146" width="238" height="14" rx="4" fill="#213755" stroke="none"/>
+<rect x="532" y="146" width="184.153" height="14" rx="4" fill="#8AB8FF" stroke="none"/>
+<text x="788" y="158" font-size="16" font-weight="700" text-anchor="start" letter-spacing="0" fill="#F5F8FF">6.19 s</text>
+</g></svg>

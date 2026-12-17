@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="236" viewBox="0 0 880 236" role="img" aria-labelledby="title desc">
+<title id="title">From a clinic enquiry to a meeting offer</title><desc id="desc">A clinic owner needs a website in 21 days with a budget of INR 80,000. All five signals earn 10 points. LeadPilot offers a meeting.</desc>
+<defs>
+  <linearGradient id="base" x2="1" y2=".5"><stop stop-color="#0D1C37"/><stop offset="1" stop-color="#091529"/></linearGradient>
+  <radialGradient id="sky"><stop stop-color="#3A6DD4" stop-opacity=".36"/><stop offset="1" stop-color="#305BB0" stop-opacity="0"/></radialGradient>
+  <linearGradient id="route"><stop stop-color="#81AEFF"/><stop offset="1" stop-color="#5BF1CD"/></linearGradient>
+  <pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="#B9D8FF" opacity=".14"/></pattern>
+  <clipPath id="outline"><rect width="880" height="236" rx="18"/></clipPath>
+</defs>
+<g clip-path="url(#outline)" font-family="Arial, Helvetica, sans-serif">
+<rect width="880" height="236" fill="url(#base)"/>
+<rect x="0" y="0" width="880" height="236" rx="0" fill="url(#grid)" stroke="none"/>
+<ellipse cx="422" cy="105" rx="278" ry="195" fill="url(#sky)"/>
+<circle cx="426" cy="105" r="95" fill="none" stroke="#86B4FA" stroke-opacity=".105"/>
+<circle cx="426" cy="105" r="125" fill="none" stroke="#86B4FA" stroke-opacity=".105"/>
+<circle cx="426" cy="105" r="155" fill="none" stroke="#86B4FA" stroke-opacity=".105"/>
+<path d="M312 125 C345 125 343 173 391 163 C425 156 399 130 386 155 Q373 188 428 161 Q447 153 456 135" fill="none" stroke="#8AB8FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/>
+<path d="M503 67 Q517 55 553 54" fill="none" stroke="#60F2C5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 6"/>
+<circle cx="552" cy="54" r="4" fill="#60F2C5" stroke="none" stroke-width="1"/>
+<g transform="translate(405 83) rotate(-12) scale(1.32)">
+<path d="M0 27 74 0 32 40Z" fill="#C9FFF2" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M32 40 74 0 45 63Z" fill="#419AE3" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 27 74 0 24 36Z" fill="#B3FFED" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M24 36 74 0 25 54Z" fill="#6C97E8" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M25 54 30 39 40 43Z" fill="#4771C5" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M30 39 74 0 55 57Z" fill="#60F2C5" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<path d="M351 61h8 M355 57v8" fill="none" stroke="#92D6F4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M486 175h8 M490 171v8" fill="none" stroke="#92D6F4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M511 139h8 M515 135v8" fill="none" stroke="#92D6F4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M393 39h8 M397 35v8" fill="none" stroke="#92D6F4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="24" y="23" width="302" height="190" rx="14" fill="#142949" stroke="#304C72"/>
+<rect x="45" y="45" width="23" height="23" rx="7" fill="none" stroke="#BAACFF"/>
+<circle cx="56.5" cy="56.5" r="5" fill="none" stroke="#BAACFF" stroke-width="1.7"/>
+<circle cx="63" cy="50" r="1.5" fill="#BAACFF" stroke="none" stroke-width="1"/>
+<text x="80" y="61" font-size="12.5" font-weight="700" text-anchor="start" letter-spacing="1.65" fill="#BAACFF">SAMPLE  /  INSTAGRAM DM</text>
+<text x="45" y="102" font-size="25" font-weight="700" text-anchor="start" letter-spacing="-0.65" fill="#F5F8FF">Clinic owner</text>
+<text x="45" y="133" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0" fill="#C0CFE3">I need a website in three weeks.</text>
+<text x="45" y="158" font-size="17" font-weight="400" text-anchor="start" letter-spacing="0" fill="#C0CFE3">My budget is ₹80,000.</text>
+<path d="M45 173H304" fill="none" stroke="#304A70" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="45" y="196" font-size="14" font-weight="700" text-anchor="start" letter-spacing="0" fill="#8AB8FF">Website   /   21 days   /   INR 80,000</text>
+<rect x="551" y="23" width="305" height="190" rx="14" fill="#102D39" stroke="#26605C"/>
+<text x="574" y="60" font-size="12.5" font-weight="700" text-anchor="start" letter-spacing="1.65" fill="#60F2C5">LEAD SCORE</text>
+<rect x="764" y="40" width="69" height="27" rx="13.5" fill="#60F2C5" stroke="none"/>
+<text x="798.5" y="58.5" font-size="13" font-weight="700" text-anchor="middle" letter-spacing="1.2" fill="#103C38">HOT</text>
+<text x="572" y="119" font-size="56" font-weight="700" text-anchor="start" letter-spacing="-2.6" fill="#F5F8FF">10</text>
+<text x="638" y="118" font-size="24" font-weight="700" text-anchor="start" letter-spacing="0" fill="#B6DAD8">/ 10</text>
+<rect x="574.0" y="135" width="22" height="10" rx="3" fill="#60F2C5" stroke="none"/>
+<rect x="600.3" y="135" width="22" height="10" rx="3" fill="#60F2C5" stroke="none"/>
+<rect x="626.6" y="135" width="22" height="10" rx="3" fill="#60F2C5" stroke="none"/>
+<rect x="652.9" y="135" width="22" height="10" rx="3" fill="#60F2C5" stroke="none"/>
+<rect x="679.2" y="135" width="22" height="10" rx="3" fill="#60F2C5" stroke="none"/>
+<rect x="705.5" y="135" width="22" height="10" rx="3" fill="#60F2C5" stroke="none"/>
+<rect x="731.8" y="135" width="22" height="10" rx="3" fill="#60F2C5" stroke="none"/>
+<rect x="758.1" y="135" width="22" height="10" rx="3" fill="#60F2C5" stroke="none"/>
+<rect x="784.4" y="135" width="22" height="10" rx="3" fill="#60F2C5" stroke="none"/>
+<rect x="810.7" y="135" width="22" height="10" rx="3" fill="#60F2C5" stroke="none"/>
+<path d="M574 173h19m-6 -6 6 6-6 6" fill="none" stroke="#60F2C5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+<text x="604" y="179" font-size="19" font-weight="700" text-anchor="start" letter-spacing="-0.25" fill="#F5F8FF">Offer meeting slots</text>
+</g></svg>
