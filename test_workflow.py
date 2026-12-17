@@ -36,6 +36,33 @@ def test_concurrent_replay(crm):
     assert len(crm.list()) == len(crm.list()[0]["history"]) == 1
 
 
+def test_sales_takes_over_and_respects_opt_out(crm):
+    lead_id = crm.submit(event())["id"]
+    for _ in range(2):
+        crm.sales_action(lead_id, "reply", message="See https://example.com")
+    assert len(crm.history(lead_id)) == 2
+    assert crm.submit(event("2", "Thanks"))["status"] == "Sales chat"
+    assert not crm.history(lead_id)[-1]["reply"]
+    crm.submit(event("3", "STOP"))
+    with pytest.raises(ValueError):
+        crm.sales_action(lead_id, "more", message="Hello")
+
+
+def test_archive_and_permanent_deletion(crm):
+    lead_id = crm.submit(event())["id"]
+    crm.submit(event("2", "10:00"))
+    crm.sales_action(lead_id, "close", outcome="Successful")
+    assert crm.get(lead_id)["outcome"] == "Successful"
+    with pytest.raises(ValueError):
+        crm.sales_action(lead_id, "other", outcome="Unsuccessful")
+    new_id = crm.submit(event("3"))["id"]
+    assert new_id != lead_id
+    crm.delete(lead_id)
+    assert not crm.get(lead_id) and not crm.history(lead_id)
+    assert crm.db.execute("SELECT COUNT(*) FROM slots").fetchone()[0] == 0
+    assert crm.get(new_id)
+
+
 def test_booking(crm):
     lead = crm.submit(event())
     slot = crm.history(lead["id"])[0]["offer"][0]

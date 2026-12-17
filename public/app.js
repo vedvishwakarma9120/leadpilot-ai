@@ -47,6 +47,201 @@ function fill(source, name, email, phone, message) {
 
 const channelNames = { instagram: "Instagram", website: "Web" };
 
+function showDeals(open) {
+    select("main").hidden = open;
+    select("#deals").hidden = !open;
+    select("#inboxTab").setAttribute("aria-pressed", !open);
+    select("#dealsTab").setAttribute("aria-pressed", open);
+}
+select("#inboxTab").onclick = () => showDeals(false);
+select("#dealsTab").onclick = () => showDeals(true);
+select("#cancel").onclick = () => select("#decision").close();
+
+async function changeLead(lead, action) {
+    const path = "/leads/" + lead.id;
+    const response = action
+        ? await fetch(path + "/actions", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(action),
+          })
+        : await fetch(path, { method: "DELETE" });
+    if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw Error(
+            typeof error.detail === "string"
+                ? error.detail
+                : "Unable to update lead. Try again.",
+        );
+    }
+    await refresh(action?.message ? lead.id : undefined);
+}
+
+function decide(lead, deleting) {
+    const dialog = select("#decision");
+    select("#decisionTitle").textContent =
+        (deleting ? "Delete " : "Close ") + lead.name + "?";
+    select("#explanation").textContent = deleting
+        ? "This permanently removes the lead, messages, reservation and deal record. You cannot undo this."
+        : "Choose the outcome. The conversation will move to Deals.";
+    const options = select("#options");
+    options.replaceChildren();
+    for (const label of deleting
+        ? ["Delete permanently"]
+        : ["Successful", "Unsuccessful"]) {
+        const button = node("button", label, deleting ? "danger" : "");
+        button.onclick = async () => {
+            dialog.inert = true;
+            try {
+                await changeLead(
+                    lead,
+                    deleting
+                        ? null
+                        : { outcome: label, action_id: crypto.randomUUID() },
+                );
+                dialog.close();
+                select("output").textContent = deleting
+                    ? "Lead deleted"
+                    : label + " deal saved";
+            } catch (error) {
+                select("#explanation").textContent = error.message;
+            } finally {
+                dialog.inert = false;
+            }
+        };
+        options.append(button);
+    }
+    dialog.showModal();
+    select("#cancel").focus();
+}
+
+function bubble(text, style) {
+    const box = node("blockquote", "", style);
+    // Link only web URLs. Everything else stays plain text.
+    for (const part of text.split(/(https?:\/\/[^\s<>]+)/gi)) {
+        if (/^https?:\/\//i.test(part) && URL.canParse(part)) {
+            const link = node("a", part);
+            link.href = part;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            box.append(link);
+        } else box.append(part);
+    }
+    return box;
+}
+
+function conversation(lead) {
+    const chat = node("div", "", "chat");
+    for (const entry of lead.history) {
+        const stamp = new Date(entry.time).toLocaleString();
+        const channel = channelNames[entry.source || lead.source];
+        if (entry.outcome) {
+            chat.append(node("small", entry.outcome + " deal · " + stamp));
+        } else if (entry.actor === "Sales") {
+            chat.append(
+                node("small", "Sales · " + channel + " · " + stamp, "right"),
+                bubble(entry.message, "outgoing sales"),
+            );
+        } else {
+            chat.append(
+                node("small", channel + " · " + stamp),
+                bubble(entry.input, "incoming"),
+            );
+            if (entry.reply)
+                chat.append(
+                    node("small", "LeadPilot · Automated", "right"),
+                    bubble(entry.reply, "outgoing"),
+                );
+        }
+    }
+    return chat;
+}
+
+function composer(lead) {
+    const reply = node("form", "", "composer");
+    const input = node("textarea");
+    input.rows = 2;
+    input.maxLength = 3000;
+    input.required = true;
+    input.placeholder = "Reply as Sales or paste a link…";
+    input.setAttribute("aria-label", "Sales reply");
+    const send = node("button", "Send", "primary");
+    const hint = node(
+        "small",
+        "Simulated reply via " +
+            channelNames[lead.history.at(-1).source] +
+            " · Sales takes over after sending",
+    );
+    reply.append(input, send, hint);
+    let actionId = crypto.randomUUID();
+    input.oninput = () => (actionId = crypto.randomUUID());
+    reply.onsubmit = async (event) => {
+        event.preventDefault();
+        if (!input.value.trim()) return;
+        reply.inert = true;
+        try {
+            await changeLead(lead, {
+                message: input.value.trim(),
+                action_id: actionId,
+            });
+        } catch (error) {
+            hint.textContent = error.message;
+        } finally {
+            reply.inert = false;
+        }
+    };
+    return reply;
+}
+
+function renderDeals() {
+    const tables = select("#tables");
+    tables.replaceChildren();
+    for (const outcome of ["Successful", "Unsuccessful"]) {
+        const records = leads.filter((lead) => lead.outcome === outcome);
+        const panel = node("article");
+        panel.append(node("h2", outcome + " deals · " + records.length));
+        const table = node("table");
+        const header = table.createTHead().insertRow();
+        for (const title of ["Lead", "Source", "Score", "Closed", "Actions"])
+            header.append(node("th", title));
+        const body = table.createTBody();
+        for (const lead of records) {
+            const row = body.insertRow();
+            const channels = new Set(
+                lead.history.map((entry) => channelNames[entry.source]),
+            );
+            for (const text of [
+                lead.name,
+                [...channels].join(", "),
+                lead.label,
+                new Date(lead.closed_at).toLocaleString(),
+            ])
+                row.insertCell().textContent = text;
+            const view = node("button", "View chat");
+            const remove = node("button", "Delete", "danger");
+            remove.onclick = () => decide(lead, true);
+            row.insertCell().append(view, remove);
+            const log = body.insertRow();
+            log.hidden = true;
+            const cell = log.insertCell();
+            cell.colSpan = 5;
+            view.onclick = () => {
+                log.hidden = !log.hidden;
+                view.textContent = log.hidden ? "View chat" : "Hide chat";
+                if (!log.hidden) cell.replaceChildren(conversation(lead));
+            };
+        }
+        const scroll = node("div", "", "tableScroll");
+        scroll.append(table);
+        panel.append(scroll);
+        if (!records.length)
+            panel.append(
+                node("p", "No " + outcome.toLowerCase() + " deals yet"),
+            );
+        tables.append(panel);
+    }
+}
+
 function card(lead, active) {
     const article = node("article");
     const row = node("div", "", "row");
@@ -90,24 +285,18 @@ function card(lead, active) {
         article.append(node("p", lead.failed + " · Queued for review"));
     const details = node("details");
     details.open = active;
-    details.append(node("summary", "Conversation & details"));
-    for (const entry of lead.history) {
-        details.append(
-            node(
-                "small",
-                channelNames[entry.source || lead.source] +
-                    " · " +
-                    new Date(entry.time).toLocaleString(),
-            ),
-            node("blockquote", entry.input),
-        );
-        if (entry.reply)
-            details.append(node("blockquote", entry.reply, "outgoing"));
-    }
+    const chat = conversation(lead);
+    details.append(node("summary", "Conversation & details"), chat);
+    details.ontoggle = () => {
+        if (details.open) chat.scrollTop = chat.scrollHeight;
+    };
+    if (lead.status !== "Opted out") details.append(composer(lead));
+    else details.append(node("p", "Customer opted out. Replies are disabled."));
     for (const [key, value] of Object.entries(lead.facts)) {
         if (value != null) details.append(node("div", key + " · " + value));
     }
-    const preview = node("p", lead.history.at(-1).input, "preview");
+    const last = lead.history.at(-1);
+    const preview = node("p", last.message || last.input, "preview");
     article.append(preview, details);
     if (lead.status === "Booking") {
         const times = node("div", "", "times");
@@ -122,8 +311,15 @@ function card(lead, active) {
         }
         details.append(times);
     }
-    if (!["Opted out", "Human review"].includes(lead.status)) {
-        const reply = node("button", "Continue conversation", "continue");
+    const actions = node("footer");
+    const close = node("button", "Close lead");
+    close.onclick = () => decide(lead, false);
+    const remove = node("button", "Delete", "danger");
+    remove.onclick = () => decide(lead, true);
+    actions.append(close, remove);
+    details.append(actions);
+    if (lead.status !== "Opted out") {
+        const reply = node("button", "Simulate customer reply", "continue");
         reply.onclick = () =>
             fill(
                 lead.source,
@@ -134,17 +330,19 @@ function card(lead, active) {
                 lead.contacts.find((item) => /^\d+$/.test(item)) || "",
                 "",
             );
-        article.append(reply);
+        details.append(reply);
     }
     return article;
 }
 
 function matches(lead, label) {
+    if (lead.outcome) return false;
     if (label === "Review") return lead.status === "Human review";
     return label === "All" || lead.label === label;
 }
 
 function render(activeId) {
+    renderDeals();
     const stats = select("#stats");
     const inbox = select("#inbox");
     inbox.replaceChildren();
@@ -203,7 +401,7 @@ async function refresh(id) {
 form.onsubmit = async (event) => {
     event.preventDefault();
     const output = select("output");
-    const button = select(".primary");
+    const button = form.querySelector(".primary");
     const data = Object.fromEntries(new FormData(form));
     const payload =
         data.source === "instagram"

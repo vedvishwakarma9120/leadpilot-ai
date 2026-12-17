@@ -106,6 +106,8 @@ def route(lead, text, history, slots):
     facts = lead["facts"]
     if state == "Opted out" or facts.get("intent") == "stop":
         return "Opted out", None
+    if state == "Sales chat":
+        return ("Human review" if REVIEW.search(text) else "Sales chat"), None
     if state == "Human review" or facts.get("intent") == "review" or lead.get("failed"):
         return "Human review", None
     if state == "Booked":
@@ -185,7 +187,8 @@ class CRM:
         entries = [json.loads(row[0]) for row in rows]
         # Older logs may contain phone formats the previous matcher missed.
         for entry in entries:
-            entry["input"] = PHONE.sub("[phone]", entry["input"])
+            if "input" in entry:
+                entry["input"] = PHONE.sub("[phone]", entry["input"])
         return entries
 
     def list(self):
@@ -194,6 +197,47 @@ class CRM:
                 dict(json.loads(data), history=self.history(key))
                 for key, data in self.db.execute("SELECT id,data FROM leads")
             ]
+
+    def sales_action(self, lead_id, action_id, message=None, outcome=None):
+        with self.lock, self.db:
+            lead = self.get(lead_id)
+            if not lead:
+                raise KeyError(lead_id)
+            key = f"sales:{lead_id}:{action_id}"
+            if self.db.execute("SELECT 1 FROM events WHERE key=?", (key,)).fetchone():
+                return lead
+            if lead.get("outcome"):
+                raise ValueError("This lead is already closed.")
+            now = datetime.now(IST).isoformat()
+            source = self.history(lead_id)[-1]["source"]
+            entry = {"time": now, "source": source, "actor": "Sales", "blocked": True}
+            if outcome:
+                lead.update(status="Closed", outcome=outcome, closed_at=now)
+                entry["outcome"] = outcome
+                # A new enquiry can start a fresh deal without rewriting this one.
+                if lead["facts"].get("intent") != "stop":
+                    self.db.execute("DELETE FROM contacts WHERE id=?", (lead_id,))
+            else:
+                if lead["status"] == "Opted out":
+                    raise ValueError("This customer opted out.")
+                lead["status"] = "Sales chat"
+                entry["message"] = message
+            lead.update(owner="Sales", updated=now)
+            entry["status"] = lead["status"]
+            self.db.execute(
+                "UPDATE leads SET data=? WHERE id=?", (json.dumps(lead), lead_id)
+            )
+            self.deliver(key, lead_id, entry)
+            return lead
+
+    def delete(self, lead_id):
+        with self.lock, self.db:
+            self.db.execute(
+                "DELETE FROM errors WHERE key IN (SELECT key FROM events WHERE id=?)",
+                (lead_id,),
+            )
+            for table in ("slots", "contacts", "events", "leads"):
+                self.db.execute(f"DELETE FROM {table} WHERE id=?", (lead_id,))
 
     def submit(self, event):
         key, contacts, text = event.normalize()
@@ -215,6 +259,8 @@ class CRM:
                 raise ValueError("Conflicting contacts require manual review")
             lead_id = next(iter(ids), str(uuid.uuid4()))
             old = self.get(lead_id)
+            if old.get("outcome"):
+                return old
             history = self.history(lead_id)
             now = datetime.now(IST)
             lead = {
@@ -228,20 +274,21 @@ class CRM:
             }
             usage = {}
             facts = old.get("facts", {}).copy()
-            policy = lead["status"] in ("Opted out", "Human review") or bool(
-                STOP.search(text) or REVIEW.search(text)
-            )
+            policy = lead["status"] in (
+                "Opted out",
+                "Human review",
+                "Sales chat",
+            ) or bool(STOP.search(text) or REVIEW.search(text))
             if old.get("slot"):
                 lead["slot"] = old["slot"]
             slot_reply = old.get("status") == "Booking" and any(
                 text in (slot, slot[-5:]) for slot in history[-1].get("offer", [])
             )
             if policy:
-                facts["intent"] = (
-                    "stop"
-                    if STOP.search(text) or lead["status"] == "Opted out"
-                    else "review"
-                )
+                if STOP.search(text) or lead["status"] == "Opted out":
+                    facts["intent"] = "stop"
+                elif lead["status"] != "Sales chat":
+                    facts["intent"] = "review"
             elif not slot_reply:
                 evidence = [
                     item["input"] for item in history if not item.get("blocked")
@@ -280,7 +327,9 @@ class CRM:
                 lead.pop("slot", None)
             lead.update(
                 status=status,
-                owner="Sales" if status == "Human review" else "LeadPilot",
+                owner="Sales"
+                if status in ("Human review", "Sales chat")
+                else "LeadPilot",
             )
             activity = {
                 "time": now.isoformat(),

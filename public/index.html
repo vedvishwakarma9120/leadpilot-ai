@@ -15,7 +15,8 @@
                     LeadPilot
                 </div>
                 <div class="tools">
-                    <span>Groq · GPT-OSS 120B</span>
+                    <button id="inboxTab" aria-pressed="true">Inbox</button>
+                    <button id="dealsTab" aria-pressed="false">Deals</button>
                     <button id="theme">Light mode</button>
                 </div>
             </div>
@@ -81,5 +82,15 @@
                 </form>
             </aside>
         </main>
+        <section id="deals" hidden>
+            <h1>Closed deals</h1>
+            <div id="tables"></div>
+        </section>
+        <dialog id="decision" aria-labelledby="decisionTitle">
+            <h2 id="decisionTitle"></h2>
+            <p id="explanation"></p>
+            <div id="options"></div>
+            <button id="cancel">Cancel</button>
+        </dialog>
     </body>
 </html>
