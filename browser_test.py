@@ -61,16 +61,25 @@ def check():
         assert page.locator("article").first.locator(".source").all_text_contents() == [
             "Web"
         ]
-        page.locator("[name=name]").fill("@test")
+        page.get_by_text("Website", exact=True).click()
+        page.locator("[name=name]").fill("Another customer")
         page.locator("[name=email]").fill("test@example.com")
-        page.locator("aside textarea").fill("Human please")
+        page.locator("aside textarea").fill("Mujhe kisi manager se baat karni hai")
         page.locator("aside .primary").click()
-        page.locator("article").first.locator(".source").nth(1).wait_for()
-        assert page.locator("article").first.locator(".source").all_text_contents() == [
-            "Web",
-            "Instagram",
-        ]
-        assert page.locator("#inbox article").count() == 2
+        page.locator("#inbox article").nth(2).wait_for()
+        assert page.locator("#inbox .Review").count() == 2
+        assert page.locator("#stats button").filter(has_text="Cold").locator("b").inner_text() == "0"
+        assert (
+            page.locator("#inbox article").first.locator("strong").inner_text()
+            == "Another customer"
+        )
+        assert page.locator("#inbox article").first.locator(
+            ".source"
+        ).all_text_contents() == ["Web"]
+        page.locator("#inbox article").first.locator("footer .danger").click()
+        page.get_by_text("Delete permanently").click()
+        page.locator("#inbox article").nth(2).wait_for(state="detached")
+        page.locator("summary").first.click()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.locator("#theme").click()
         assert page.locator("html.dark").count()

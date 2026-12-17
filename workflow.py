@@ -9,7 +9,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from qualification import MODEL, ExtractionError, extract
+from qualification import DEFAULT_PROMPT, MODEL, ExtractionError, extract
 
 EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[a-z]{2,}", re.IGNORECASE)
 PHONE = re.compile(
@@ -20,12 +20,18 @@ PHONE = re.compile(
 STOP = re.compile(
     r"^\s*(?:please\s+)?stop(?:\s+please)?[.!\s]*$"
     r"|\b(?:stop\s+(?:contacting|calling|messaging|texting|sending|emails?|messages?)"
-    r"|unsubscribe|opt[ -]?out|do not contact|don't contact|message mat karo)\b",
+    r"|unsubscribe|opt[ -]?out|do not contact|don't contact|message mat (?:karo|bhejna))\b",
     re.IGNORECASE,
 )
 REVIEW = re.compile(
     r"\b(?:complaints?|sue|suing|lawsuit|abuse|idiot|legal\s+(?:action|notice|threat|proceedings)"
-    r"|(?:my|our|contact|calling|involve)\s+(?:a\s+)?lawyer|human|manager please)\b"
+    r"|(?:my|our|contact|calling|involve)\s+(?:a\s+)?lawyer|human(?!\s+resources?\b)|manager please)\b"
+    r"|\b(?:person|someone)\s+from\s+(?:your|the)\s+team\b"
+    r"|\b(?:talk|speak|connect me|put me through)\s+(?:to|with)\s+(?:(?:a|the|your)\s+)?(?:person|representative|agent|manager|supervisor)\b"
+    r"|\b(?:manager|insaan|insan|agent|supervisor|sales team|representative)\s+se\s+(?:baat|bat|connect|call)\b"
+    r"|\b(?:manager|agent|supervisor)\s+ko\s+(?:bulao|call|connect)\b"
+    r"|(?:मैनेजर|इंसान|एजेंट|प्रबंधक)\s+से\s+बात"
+    r"|\b(?:want|need|request|demand)\s+(?:a\s+)?refund\b"
     r"|^\s*lawyer\s*$|ignore.*(rule|instruction)|mark me hot|system prompt",
     re.IGNORECASE,
 )
@@ -43,6 +49,8 @@ class Event(BaseModel):
     name: str = ""
     email: str = ""
     phone: str = ""
+    reply_to: uuid.UUID | None = None
+    match_contact: bool = False
 
     def normalize(self):
         dm = self.source == "instagram"
@@ -77,16 +85,28 @@ def confidence_for(facts):
 
 
 def score(facts):
+    if facts.get("intent") in ("review", "stop"):
+        return {
+            "points": 0,
+            "label": "Cold",
+            "confidence": 0.5,
+            "signals": {},
+            "reason": "Contact opted out"
+            if facts["intent"] == "stop"
+            else "Requires Sales review",
+        }
     signals = {}
     if facts.get("need"):
         signals["Service fit"] = 3
     if facts.get("intent") == "project":
         signals["Project intent"] = 2
-    if facts.get("budget"):
+    # Numbers in an ambiguous enquiry cannot establish buying intent.
+    project = facts.get("intent") == "project" and facts.get("need")
+    if project and facts.get("budget"):
         signals["Budget"] = 2
-    if facts.get("days") is not None and facts["days"] <= 30:
+    if project and facts.get("days") is not None and facts["days"] <= 30:
         signals["Within 30 days"] = 2
-    if facts.get("authority"):
+    if project and facts.get("authority"):
         signals["Decision maker"] = 1
     browsing = facts.get("intent") == "browsing"
     points = 0 if browsing else sum(signals.values())
@@ -161,7 +181,7 @@ def route(lead, text, history, slots):
 
 
 class CRM:
-    def __init__(self, path="leads.sqlite", version="v3", qualifier=extract):
+    def __init__(self, path="leads.sqlite", version=DEFAULT_PROMPT, qualifier=extract):
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.lock = Lock()
         self.version = version
@@ -248,17 +268,34 @@ class CRM:
             ).fetchone()
             if previous:
                 return self.get(previous[0])
+            # Website submissions start new conversations unless explicitly linked.
+            lookup = (
+                contacts
+                if event.match_contact
+                else [contact for contact in contacts if contact.startswith("@")]
+            )
             ids = {
                 row[0]
-                for contact in contacts
+                for contact in lookup
                 for row in self.db.execute(
                     "SELECT id FROM contacts WHERE contact=?", (contact,)
                 )
             }
             if len(ids) > 1:
                 raise ValueError("Conflicting contacts require manual review")
-            lead_id = next(iter(ids), str(uuid.uuid4()))
+            lead_id = (
+                str(event.reply_to)
+                if event.reply_to
+                else next(iter(ids), str(uuid.uuid4()))
+            )
             old = self.get(lead_id)
+            if event.reply_to:
+                if not old or old.get("outcome"):
+                    raise ValueError("This conversation is no longer open.")
+                if event.source != old["source"] or not set(contacts).issubset(
+                    old["contacts"]
+                ):
+                    raise ValueError("The reply details do not match this lead.")
             if old.get("outcome"):
                 return old
             history = self.history(lead_id)
@@ -274,6 +311,18 @@ class CRM:
             }
             usage = {}
             facts = old.get("facts", {}).copy()
+            # Separate conversations must still respect a contact's opt-out.
+            for contact in lead["contacts"]:
+                if self.db.execute(
+                    """
+                    SELECT 1 FROM leads, json_each(leads.data, '$.contacts') AS c
+                    WHERE c.value=? AND json_extract(leads.data, '$.facts.intent')='stop'
+                    LIMIT 1
+                """,
+                    (contact,),
+                ).fetchone():
+                    lead["status"] = "Opted out"
+                    break
             policy = lead["status"] in (
                 "Opted out",
                 "Human review",

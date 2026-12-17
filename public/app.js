@@ -4,6 +4,20 @@ const fields = form.elements;
 let leads = [];
 let filter = "All";
 let eventId = crypto.randomUUID();
+let replyTo = null;
+
+function setReplyTarget(id) {
+    replyTo = id;
+    select("aside h2").textContent = id ? "Customer reply" : "New enquiry";
+    select("#cancelReply").hidden = !id;
+}
+
+select("#cancelReply").onclick = () => {
+    form.reset();
+    setReplyTarget(null);
+    updateChannel();
+    eventId = crypto.randomUUID();
+};
 
 function theme(dark) {
     document.documentElement.classList.toggle("dark", dark);
@@ -21,7 +35,8 @@ function updateChannel() {
     fields.email.required = !dm;
 }
 
-form.oninput = () => {
+form.oninput = (event) => {
+    if (event.target !== fields.message) setReplyTarget(null);
     eventId = crypto.randomUUID();
     updateChannel();
 };
@@ -33,7 +48,8 @@ function node(tag, text = "", style = "") {
     return item;
 }
 
-function fill(source, name, email, phone, message) {
+function fill(source, name, email, phone, message, id = null) {
+    setReplyTarget(id);
     select("output").textContent = "";
     eventId = crypto.randomUUID();
     fields.source.value = source;
@@ -259,13 +275,14 @@ function card(lead, active) {
         if (channelNames[source])
             identity.append(node("span", channelNames[source], "source"));
     }
+    const reviewing = lead.status === "Human review";
     row.append(
         avatar,
         identity,
         node(
             "span",
-            lead.label + " · " + lead.points + "/10",
-            "tag " + lead.label,
+            reviewing ? "Review" : lead.label + " · " + lead.points + "/10",
+            reviewing ? "tag Review" : "tag " + lead.label,
         ),
     );
     article.append(
@@ -329,6 +346,7 @@ function card(lead, active) {
                 ) || "",
                 lead.contacts.find((item) => /^\d+$/.test(item)) || "",
                 "",
+                lead.id,
             );
         details.append(reply);
     }
@@ -337,7 +355,7 @@ function card(lead, active) {
 
 function matches(lead, label) {
     if (lead.outcome) return false;
-    if (label === "Review") return lead.status === "Human review";
+    if (lead.status === "Human review") return label === "All" || label === "Review";
     return label === "All" || lead.label === label;
 }
 
@@ -414,6 +432,7 @@ form.onsubmit = async (event) => {
                   phone: data.phone,
               }
             : { ...data, submission_id: eventId };
+    if (replyTo) payload.reply_to = replyTo;
     button.disabled = true;
     form.inert = true;
     output.textContent = "Qualifying with Groq…";
@@ -433,9 +452,12 @@ form.onsubmit = async (event) => {
         filter = "All";
         await refresh(result.id);
         form.reset();
+        setReplyTarget(null);
         updateChannel();
         eventId = crypto.randomUUID();
-        output.textContent = result.label + " · " + result.status;
+        output.textContent = result.status === "Human review"
+            ? "Human review · Assigned to Sales"
+            : result.label + " · " + result.status;
         if (matchMedia("(max-width: 800px)").matches)
             select("#inbox article").scrollIntoView({ block: "start" });
     } catch (error) {

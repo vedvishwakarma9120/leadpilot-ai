@@ -1,4 +1,5 @@
 import json
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 
 import httpx
@@ -27,7 +28,63 @@ def crm():
 
 
 def event(key="1", text="Need website", email="demo@example.com"):
-    return Event(source="website", email=email, message=text, submission_id=key)
+    # Existing fixtures model verified contact matching across events.
+    return Event(
+        source="website",
+        email=email,
+        message=text,
+        submission_id=key,
+        match_contact=True,
+    )
+
+
+def test_web_enquiries_are_independent(crm):
+    instagram = crm.submit(
+        Event(
+            source="instagram",
+            event_id="a",
+            sender="@first",
+            email="shared@example.com",
+            text="Need an app",
+        )
+    )
+    crm.sales_action(instagram["id"], "message", message="Hello")
+    web = Event(
+        source="website",
+        submission_id="w",
+        name="Second",
+        email="shared@example.com",
+        message="Need a website",
+    )
+    first = crm.submit(web)
+    assert first["id"] != instagram["id"]
+    assert first["name"] == "Second" and first["status"] == "Booking"
+    assert crm.submit(web)["id"] == first["id"]
+    web.submission_id = "w2"
+    second = crm.submit(web)
+    assert second["id"] != first["id"]
+    web.submission_id = "answer"
+    web.reply_to = uuid.UUID(second["id"])
+    web.message = "10:00"
+    assert crm.submit(web)["status"] == "Booked"
+    assert len(crm.history(first["id"])) == 1
+    crm.sales_action(second["id"], "closed", outcome="Successful")
+    web.submission_id = "new"
+    web.reply_to = None
+    assert crm.submit(web)["id"] != second["id"]
+
+
+def test_new_web_lead_respects_previous_opt_out(crm):
+    web = Event(
+        source="website", submission_id="stop", email="a@example.com", message="STOP"
+    )
+    previous = crm.submit(web)
+    web.submission_id = "new"
+    web.message = "Need a website"
+    new = crm.submit(web)
+    assert new["id"] != previous["id"]
+    assert new["status"] == "Opted out"
+    assert not crm.history(new["id"])[0]["reply"]
 
 
 def test_concurrent_replay(crm):
@@ -92,6 +149,13 @@ def test_identity(crm):
         "I have a complaint",
         "lawyer",
         "human please",
+        "Mujhe kisi manager se baat karni hai",
+        "Mujhe AI se nahi, kisi insaan se baat karni hai",
+        "मैनेजर से बात करनी है",
+        "Your service is terrible, I want a refund.",
+        "Can I speak with your manager?",
+        "I want a person from your team to call me",
+        "Can I speak with a representative?",
         "idiot",
     ],
 )
@@ -211,6 +275,16 @@ def test_thresholds():
     assert score(hot)["points"] == 10
     assert score({"intent": "project", "need": "app"})["label"] == "Warm"
     assert score({**hot, "intent": "browsing"})["points"] == 0
+
+
+@pytest.mark.parametrize("intent", ["unknown", "review", "stop"])
+def test_unconfirmed_buying_intent_cannot_score_hot(intent):
+    assert score({**hot, "intent": intent})["label"] == "Cold"
+
+
+def test_service_context_and_hinglish_opt_out(crm):
+    assert crm.submit(event(text="Human resources automation"))["status"] == "Booking"
+    assert crm.submit(event("2", "Ab message mat bhejna"))["status"] == "Opted out"
 
 
 def test_rate_limit(crm):

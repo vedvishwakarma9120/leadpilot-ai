@@ -100,6 +100,8 @@ def run(version):
         start = time.perf_counter()
         lead = crm.submit(dm if index % 2 else web)
         if index >= 28:
+            # These fixtures explicitly represent verified cross-channel identities.
+            dm.match_contact = web.match_contact = True
             second = crm.submit(dm if index == 28 else web)
             assert second["id"] == lead["id"]
         history = crm.history(lead["id"])

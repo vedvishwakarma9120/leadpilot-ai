@@ -10,7 +10,7 @@ LeadPilot is a local inbox for a small technology services team. It accepts simu
 | --- | --- |
 | Working code | [API](server.py), [workflow and SQLite CRM](workflow.py), [inbox](public/) |
 | Workflow diagram | [Capture, qualify, store, score and act](#workflow-diagram) |
-| Versioned prompt pack | [V1–V3 prompts, shared Facts schema, safety instructions and repair prompts](qualification.py) · [Design notes](#prompt-design-and-evaluation) |
+| Versioned prompt pack | [V1–V4 prompts, shared Facts schema, safety instructions and repair prompts](qualification.py) · [Design notes](#prompt-design-and-evaluation) |
 | One-page scoring rubric | [Signals, weights, thresholds and exceptions](SCORING.md) |
 | Evaluation harness and report | [Labelled cases and runner](evaluate.py) · [Metrics, confusion matrices and failure analysis](EVALUATION.md) |
 | Mini PRD | [Users, automation, human handover, success metrics and risks](PRD.md) |
@@ -55,14 +55,14 @@ Use a fresh identity for each row. Select **Process enquiry** after entering the
 
 ### Check both input formats
 
-Submit these bodies in order using **POST /leads** in the interactive API. The shared email should produce one CRM record with two events. Resend the second body unchanged to verify that its event ID prevents a second delivery.
+Each fresh Website form starts a separate lead, even when an email or phone matches an existing conversation. Use **Simulate customer reply** to continue a specific lead via `reply_to`. Instagram DMs use the sender handle. For verified cross-channel submissions only, the API accepts `match_contact: true`. Submit the examples below using **POST /leads** to test that explicit match. Resending the same submission ID returns the original result.
 
 ```json
 {"source":"instagram","event_id":"ig-101","sender":"@demo_studio","text":"Need a website","email":"studio@example.com"}
 ```
 
 ```json
-{"source":"website","submission_id":"web-101","name":"Demo Studio","email":"studio@example.com","message":"Budget INR 60000. We need the website in 20 days."}
+{"source":"website","submission_id":"web-101","match_contact":true,"name":"Demo Studio","email":"studio@example.com","message":"Budget INR 60000. We need the website in 20 days."}
 ```
 
 ## Architecture
@@ -132,6 +132,8 @@ flowchart TD
 Unit tests use local fixtures. The browser test uses a temporary in-memory CRM and a live model request. Evaluation uses three fresh databases, calls Groq and replaces the saved results and report. Run only `report.py` to rebuild the report from saved JSON without API calls.
 
 ## Prompt design and evaluation
+
+The app defaults to V4. It resolves corrections across customer turns, distinguishes spending limits from traffic counts, and separates sales enquiries from job applications. It prioritizes opt-outs and human handovers. The table below records the earlier V1–V3 comparison. The confidence estimates still use the V3 sample.
 
 The same 31 labelled synthetic cases ran against each prompt with the same model, schema and scoring code. The dataset includes five Hot, five Warm, five Cold, five incomplete, five adversarial or sensitive, three noisy and three duplicate or replay cases.
 
