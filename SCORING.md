@@ -16,7 +16,7 @@ The team sells websites, mobile apps and workflow automation. Each signal contri
 
 **Cold, 0–3.** Park non-buyers. Browsing, spam and unrelated requests override points. For incomplete enquiries, keep the provisional score and ask up to two targeted questions.
 
-**Confidence.** With a known service, start at 0.55 and add 0.08 per observed signal. Unknown service scores 0.45. Explicit browsing scores 0.95. These are heuristics, not calibrated probabilities. After clarification, confidence below 0.65 triggers review.
+**Confidence.** Estimate label reliability from the original V3 synthetic results using (correct + 1) / (cases + 2). Project requests with a known service and budget or deadline scored 16/16, giving 94.4% after smoothing. Explicit non-buyers scored 5/5, giving 85.7%. Missing evidence starts at 50%. After clarification, confidence below 65% triggers review. These small groups were also used to tune prompts, so the estimates need validation on independent leads. Confidence measures classification reliability, not purchase likelihood.
 
 **Policy.** Opt-out suppresses messages. Complaints, legal threats, abuse and requests for a person go to Sales. Recognized manipulation cannot increase an existing score. A failed extraction goes to Sales even when an earlier score was Hot. Outgoing templates cannot quote prices or promise an unverified calendar slot.
 

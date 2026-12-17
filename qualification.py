@@ -80,9 +80,10 @@ def extract(text, version="v3"):
                 timeout=25,
             )
             if response.status_code == 429:
-                delay = max(
-                    1, min(60, float(response.headers.get("retry-after", "15")))
-                )
+                delay = max(1, float(response.headers.get("retry-after", "15")))
+                # A long quota reset would block the entire local inbox.
+                if delay > 60:
+                    raise ExtractionError(f"Groq rate limit. Retry after {delay:.0f} seconds.")
             response.raise_for_status()
             data = response.json()
             facts = Facts.model_validate_json(data["choices"][0]["message"]["content"])

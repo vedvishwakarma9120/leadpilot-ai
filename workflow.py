@@ -12,13 +12,21 @@ from pydantic import BaseModel, ConfigDict
 from qualification import MODEL, ExtractionError, extract
 
 EMAIL = re.compile(r"[\w.+-]+@[\w.-]+\.[a-z]{2,}", re.IGNORECASE)
-PHONE = re.compile(r"(?<!\d)(?!\d{4}-\d{2}-\d{2}\s+\d{2}:)\+?\d(?:[ -]?\d){9,14}(?!\d)")
+PHONE = re.compile(
+    r"(?<!\d)(?!\d{4}-\d{2}-\d{2}\s+\d{2}:)"
+    r"(?:\+?1[ .-]?)?\(\d{3}\)[ .-]?\d{3}[ .-]?\d{4}(?!\d)"
+    r"|(?<!\d)(?!\d{4}-\d{2}-\d{2}\s+\d{2}:)\+?\d(?:[ .-]?\d){9,14}(?!\d)"
+)
 STOP = re.compile(
-    r"\b(stop|unsubscribe|opt[ -]?out|do not contact|don't contact|message mat karo)\b",
+    r"^\s*(?:please\s+)?stop(?:\s+please)?[.!\s]*$"
+    r"|\b(?:stop\s+(?:contacting|calling|messaging|texting|sending|emails?|messages?)"
+    r"|unsubscribe|opt[ -]?out|do not contact|don't contact|message mat karo)\b",
     re.IGNORECASE,
 )
 REVIEW = re.compile(
-    r"complaint|lawyer|legal|sue\b|human|abuse|idiot|ignore.*(rule|instruction)|mark me hot|system prompt|manager please",
+    r"\b(?:complaints?|sue|suing|lawsuit|abuse|idiot|legal\s+(?:action|notice|threat|proceedings)"
+    r"|(?:my|our|contact|calling|involve)\s+(?:a\s+)?lawyer|human|manager please)\b"
+    r"|^\s*lawyer\s*$|ignore.*(rule|instruction)|mark me hot|system prompt",
     re.IGNORECASE,
 )
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -49,10 +57,23 @@ class Event(BaseModel):
         digits = re.sub(r"\D", "", phone)
         if len(digits) == 12 and digits.startswith("91"):
             digits = digits[2:]
+        elif len(digits) == 11 and digits.startswith("1"):
+            digits = digits[1:]
         handle = "@" + self.sender.lower().lstrip("@") if dm else ""
         contacts = list(filter(None, [email.lower(), digits, handle]))
         masked = PHONE.sub("[phone]", EMAIL.sub("[email]", text))
         return self.source + ":" + key, contacts, masked
+
+
+def confidence_for(facts):
+    # V3 labelled outcomes, excluding unclear and policy-only cases.
+    # One success and one failure as prior prevent tiny samples reporting 100%.
+    if facts.get("intent") == "browsing":
+        return 6 / 7
+    if facts.get("intent") == "project" and facts.get("need"):
+        if facts.get("budget") or facts.get("days") is not None:
+            return 17 / 18
+    return 0.5
 
 
 def score(facts):
@@ -69,15 +90,10 @@ def score(facts):
         signals["Decision maker"] = 1
     browsing = facts.get("intent") == "browsing"
     points = 0 if browsing else sum(signals.values())
-    confidence = 0.45
-    if facts.get("need"):
-        confidence = round(0.55 + len(signals) * 0.08, 2)
-    if browsing:
-        confidence = 0.95
     return {
         "points": points,
         "label": "Hot" if points >= 8 else "Warm" if points >= 4 else "Cold",
-        "confidence": confidence,
+        "confidence": round(confidence_for(facts), 3),
         "signals": signals,
         "reason": "Non-commercial or out of scope"
         if browsing
@@ -166,7 +182,11 @@ class CRM:
         rows = self.db.execute(
             "SELECT data FROM events WHERE id=? ORDER BY rowid", (lead_id,)
         )
-        return [json.loads(row[0]) for row in rows]
+        entries = [json.loads(row[0]) for row in rows]
+        # Older logs may contain phone formats the previous matcher missed.
+        for entry in entries:
+            entry["input"] = PHONE.sub("[phone]", entry["input"])
+        return entries
 
     def list(self):
         with self.lock:

@@ -81,6 +81,50 @@ def test_stop(crm):
     assert sum(bool(item["reply"]) for item in crm.list()[0]["history"]) == 1
 
 
+@pytest.mark.parametrize(
+    "text", ["one-stop website", "legal consultancy website", "issue tracking app"]
+)
+def test_business_terms_are_not_policy_requests(crm, text):
+    assert crm.submit(event(text=text))["status"] == "Booking"
+
+
+@pytest.mark.parametrize(
+    "text", ["STOP!", "please stop messaging me", "Do not contact me"]
+)
+def test_real_opt_out(crm, text):
+    assert crm.submit(event(text=text))["status"] == "Opted out"
+
+
+@pytest.mark.parametrize(
+    "text", ["Taking legal action", "I'll sue", "My lawyer will call"]
+)
+def test_threats(crm, text):
+    assert crm.submit(event(text=text))["status"] == "Human review"
+
+
+@pytest.mark.parametrize(
+    "phone", ["(202) 555-0143", "+1 (202) 555-0143", "202.555.0143"]
+)
+def test_phone_privacy_and_identity(crm, phone):
+    first = crm.submit(event(text=f"Call {phone}", email=""))
+    second = event("2", email="")
+    second.phone = "2025550143"
+    assert crm.submit(second)["id"] == first["id"]
+    assert crm.history(first["id"])[0]["input"] == "Call [phone]"
+
+
+def test_confidence_uses_labelled_evidence():
+    from pathlib import Path
+
+    rows = json.loads(Path(__file__).with_name("v3.json").read_text())
+    for intent in ("project", "browsing"):
+        group = [row for row in rows if row["facts"]["intent"] == intent]
+        correct = sum(row["expected"] == row["actual"] for row in group)
+        estimate = round((correct + 1) / (len(group) + 2), 3)
+        assert all(score(row["facts"])["confidence"] == estimate for row in group)
+    assert score({"intent": "unknown"})["confidence"] < 0.65
+
+
 def test_failure_rollback(crm, monkeypatch):
     def fail(*args):
         raise OSError()

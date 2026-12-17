@@ -180,8 +180,22 @@ blockquote {
 .empty p {
     margin: 20px 0;
 }
-.row strong {
+.identity {
     flex: 1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+.source {
+    background: var(--quiet);
+    color: var(--sub);
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+.row strong {
     font-weight: 600;
 }
 .avatar {

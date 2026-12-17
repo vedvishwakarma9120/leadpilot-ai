@@ -45,6 +45,8 @@ function fill(source, name, email, phone, message) {
     fields.message.focus();
 }
 
+const channelNames = { instagram: "Instagram", website: "Web" };
+
 function card(lead, active) {
     const article = node("article");
     const row = node("div", "", "row");
@@ -52,9 +54,19 @@ function card(lead, active) {
     avatar.append(
         node("span", lead.name.replace("@", "").slice(0, 1).toUpperCase()),
     );
+    const identity = node("div", "", "identity");
+    const sources = new Set([
+        lead.source,
+        ...lead.history.map((entry) => entry.source),
+    ]);
+    identity.append(node("strong", lead.name));
+    for (const source of sources) {
+        if (channelNames[source])
+            identity.append(node("span", channelNames[source], "source"));
+    }
     row.append(
         avatar,
-        node("strong", lead.name),
+        identity,
         node(
             "span",
             lead.label + " · " + lead.points + "/10",
@@ -83,7 +95,9 @@ function card(lead, active) {
         details.append(
             node(
                 "small",
-                entry.source + " · " + new Date(entry.time).toLocaleString(),
+                channelNames[entry.source || lead.source] +
+                    " · " +
+                    new Date(entry.time).toLocaleString(),
             ),
             node("blockquote", entry.input),
         );

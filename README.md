@@ -109,7 +109,8 @@ flowchart TD
 ## Assumptions and rationale
 
 - **Scoring.** Service fit earns 3 points, project intent 2, a stated budget 2, delivery within 30 days 2 and decision authority 1. Hot starts at 8, Warm at 4 and Cold covers 0–3. An urgent, funded project can reach 9 without a named approver, which protects Hot recall. Explicit non-buyers are parked.
-- **Clarification.** When service or both budget and timing are missing, the first reply asks up to two questions in one message to limit friction. If the reply still leaves confidence below 0.65, Sales takes over. Confidence measures evidence completeness and has no statistical calibration.
+- **Clarification.** When service or both budget and timing are missing, the first reply asks up to two questions in one message to limit friction. If the reply still leaves confidence below 0.65, Sales takes over. The [scoring rubric](SCORING.md) explains how V3 synthetic results inform the confidence estimate.
+- **Sources.** Each inbox card shows Instagram, Web or both based on the saved conversation. The individual messages retain their original channel.
 - **Timing and handover.** Routing runs on receipt so promising enquiries receive an immediate next step. Complaints, legal threats, abuse, human requests and detected manipulation go directly to Sales. Review and opt-out suppress automated outreach.
 
 - Local sample payloads replace Meta onboarding. All delivery is simulated in the activity log. The demo calendar uses tomorrow at 10:00 and 14:00 IST, with one reservation per slot. No external message or invite is sent.
