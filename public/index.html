@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>LeadPilot • Inbox</title>
+        <link rel="stylesheet" href="/style.css" />
+        <script defer src="/app.js"></script>
+    </head>
+    <body>
+        <header>
+            <div class="bar">
+                <div class="brand">
+                    <i class="camera"></i>
+                    LeadPilot
+                </div>
+                <div class="tools">
+                    <span>Groq · GPT-OSS 120B</span>
+                    <button id="theme">Light mode</button>
+                </div>
+            </div>
+        </header>
+        <main>
+            <section>
+                <h1>Lead inbox</h1>
+                <nav id="stats" aria-label="Filter leads"></nav>
+                <div id="inbox"></div>
+            </section>
+            <aside>
+                <h2>New enquiry</h2>
+                <form>
+                    <div class="channels">
+                        <label>
+                            <input
+                                type="radio"
+                                name="source"
+                                value="instagram"
+                                checked
+                            />
+                            Instagram DM
+                        </label>
+                        <label>
+                            <input type="radio" name="source" value="website" />
+                            Website
+                        </label>
+                    </div>
+                    <label>
+                        <span id="identity">Instagram handle</span>
+                        <input
+                            name="name"
+                            required
+                            maxlength="80"
+                            placeholder="@username"
+                        />
+                    </label>
+                    <label>
+                        Email
+                        <input
+                            name="email"
+                            type="email"
+                            placeholder="name@example.com"
+                        />
+                    </label>
+                    <label>
+                        Phone
+                        <input name="phone" type="tel" placeholder="Optional" />
+                    </label>
+                    <label>
+                        Message
+                        <textarea
+                            name="message"
+                            rows="4"
+                            required
+                            maxlength="3000"
+                            placeholder="Type a customer enquiry…"
+                        ></textarea>
+                    </label>
+                    <button class="primary">Process enquiry</button>
+                    <output role="status"></output>
+                    <small>Simulated channels · Synthetic data only</small>
+                </form>
+            </aside>
+        </main>
+    </body>
+</html>
