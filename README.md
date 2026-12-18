@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/vedvishwakarma9120/leadpilot-ai/releases/download/v1.0/LeadPilot.mp4"><strong>Watch the captioned demo (3:11)</strong></a> ·
+  <a href="https://github.com/vedvishwakarma9120/leadpilot-ai/releases/download/v1.0/LeadPilot.mp4"><strong>Watch the full demo (4:12) · English voiceover and captions</strong></a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#workflow-diagram">Workflow</a> ·
   <a href="#prompt-design-and-evaluation">Results</a> ·
@@ -219,6 +219,6 @@ The browser test uses an in-memory CRM and a live model request.
 
 ### AI coding assistant disclosure
 
-Codex assisted with the Python workflow, dashboard, prompts, synthetic cases, browser testing, evaluation scripts, documentation and captioned demo. At runtime, Groq serves GPT-OSS 120B for qualification. Python enforces scoring, state transitions and delivery rules.
+Codex assisted with the Python workflow, dashboard, prompts, synthetic cases, browser testing, evaluation scripts, documentation and narrated demo. At runtime, Groq serves GPT-OSS 120B for qualification. Python enforces scoring, state transitions and delivery rules.
 
 [Back to top](#top)
