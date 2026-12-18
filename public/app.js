@@ -32,8 +32,12 @@ function updateChannel() {
     const dm = fields.source.value === "instagram";
     select("#identity").textContent = dm ? "Instagram handle" : "Full name";
     fields.name.placeholder = dm ? "@username" : "Full name";
+    fields.email.closest("label").hidden = dm;
+    fields.email.disabled = dm;
     fields.email.required = !dm;
 }
+
+updateChannel();
 
 form.oninput = (event) => {
     if (event.target !== fields.message) setReplyTarget(null);
@@ -430,7 +434,6 @@ form.onsubmit = async (event) => {
                   event_id: eventId,
                   sender: data.name,
                   text: data.message,
-                  email: data.email,
                   phone: data.phone,
               }
             : { ...data, submission_id: eventId };

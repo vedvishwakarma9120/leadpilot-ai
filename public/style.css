@@ -292,6 +292,10 @@ label {
     font-size: 14px;
     font-weight: 600;
 }
+form label:has(:required) > span::after {
+    content: " *";
+    color: var(--accent);
+}
 input,
 textarea {
     display: block;
