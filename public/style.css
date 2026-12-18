@@ -402,6 +402,45 @@ dialog {
     width: min(92%, 420px);
     overflow-wrap: anywhere;
 }
+#rules {
+    width: min(94%, 560px);
+    max-height: 90dvh;
+}
+#rules dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    margin: 16px 0;
+    font-size: 14px;
+}
+#rules dt,
+#rules dd {
+    border-top: 1px solid var(--line);
+    margin: 0;
+    padding: 12px 0;
+}
+#rules dt {
+    font-weight: 600;
+    padding-right: 18px;
+}
+#rules dt span {
+    display: block;
+}
+#rules dd {
+    align-self: stretch;
+    color: var(--sub);
+}
+#rules h3 {
+    font-size: 15px;
+    margin: 14px 0 0;
+}
+@media (max-width: 480px) {
+    #rules {
+        padding: 16px;
+    }
+    .tools {
+        flex-wrap: wrap;
+    }
+}
 dialog::backdrop {
     background: #0009;
 }

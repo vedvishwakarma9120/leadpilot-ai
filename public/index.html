@@ -17,6 +17,7 @@
                 <div class="tools">
                     <button id="inboxTab" aria-pressed="true">Inbox</button>
                     <button id="dealsTab" aria-pressed="false">Deals</button>
+                    <button id="rulesButton" aria-haspopup="dialog" aria-controls="rules">Rules</button>
                     <button id="theme">Light mode</button>
                 </div>
             </div>
@@ -87,6 +88,27 @@
             <h1>Closed deals</h1>
             <div id="tables"></div>
         </section>
+        <dialog id="rules" aria-labelledby="rulesTitle">
+            <div class="row">
+                <h2 id="rulesTitle">Lead scoring rules</h2>
+                <button id="closeRules" autofocus>Close</button>
+            </div>
+            <p>Each open lead appears in All and one inbox filter.</p>
+            <dl>
+                <dt>8–10 <span class="Hot">Hot</span></dt>
+                <dd>Offer available meeting times.</dd>
+                <dt>4–7 <span>Warm</span></dt>
+                <dd>Follow up on budget, timing or priorities.</dd>
+                <dt>0–3 <span>Cold</span></dt>
+                <dd>Usually parked without a reply. Browsing scores zero.</dd>
+                <dt>Any score <span>Review</span></dt>
+                <dd>Requests for a person, flagged messages and uncertain results go to Sales instead of Hot, Warm or Cold.</dd>
+            </dl>
+            <h3>How points add up</h3>
+            <p>Service fit adds 3 points and project intent adds 2. When both are present, add 2 for a stated budget, 2 for delivery within 30 days and 1 for a decision maker.</p>
+            <h3>When the next step changes</h3>
+            <p>Missing details can trigger a clarification first. Opting out disables replies. Closed leads move to Deals.</p>
+        </dialog>
         <dialog id="decision" aria-labelledby="decisionTitle">
             <h2 id="decisionTitle"></h2>
             <p id="explanation"></p>

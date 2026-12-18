@@ -69,6 +69,8 @@ function showDeals(open) {
     select("#inboxTab").setAttribute("aria-pressed", !open);
     select("#dealsTab").setAttribute("aria-pressed", open);
 }
+select("#rulesButton").onclick = () => select("#rules").showModal();
+select("#closeRules").onclick = () => select("#rules").close();
 select("#inboxTab").onclick = () => showDeals(false);
 select("#dealsTab").onclick = () => showDeals(true);
 select("#cancel").onclick = () => select("#decision").close();
